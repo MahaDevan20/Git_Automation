@@ -1,0 +1,29 @@
+:root{--bg:#dfe7bd;--card:#fbfdf0;--ink:#3b1c3f;--plum:#6d2e62;--mustard:#e0a800;--teal:#9fcac4;--danger:#a32035}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,button,.logo{font-family:Fredoka,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 24px;background:var(--plum);color:var(--card)}
+main{max-width:760px;margin:auto;padding:28px 20px 100px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 20px}
+button,input,textarea{font-size:1.1rem;border:3px solid var(--ink);border-radius:14px;padding:12px 20px}
+button{background:var(--mustard);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:4px solid var(--plum);outline-offset:3px}
+input,textarea{width:100%;background:#fff;color:var(--ink);margin:6px 0 16px;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+.quiet{background:var(--card)}
+.danger{background:var(--danger);color:#fff}
+.logo{background:none;color:inherit;border:0;box-shadow:none;font-size:1.6rem;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.tile{text-align:left;min-height:140px;background:var(--card);font-size:1.45rem}
+.tile small{display:block;font:1rem "Atkinson Hyperlegible",sans-serif;margin-top:8px}
+.tile:nth-child(1){background:var(--mustard)}.tile:nth-child(2){background:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:18px;margin:16px 0;overflow-wrap:anywhere}
+.box b{flex:1}
+pre{white-space:pre-wrap;max-height:180px;overflow:auto}
+svg{width:100%;height:auto}
+#message{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:720px;background:var(--ink);color:var(--card);padding:14px 20px;border-radius:14px}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);max-width:480px}
+dialog form{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Git Helper</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">⎇</span>
+      <div>
+        <h1>Git Helper</h1>
+        <p class="subtitle">Local Git &amp; GitHub Assistant</p>
+      </div>
+    </div>
+    <div class="mode-switch" role="group" aria-label="User Mode">
+      <button id="btn-mode-beginner" class="mode-btn active" data-mode="beginner">Beginner Wizard</button>
+      <button id="btn-mode-pro" class="mode-btn" data-mode="pro">Pro Dashboard</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stepper (Beginner Mode) -->
+    <nav id="wizard-stepper" class="stepper" aria-label="Wizard Steps">
+      <button class="step-pill active" data-step="1">1. Setup Check</button>
+      <button class="step-pill" data-step="2">2. Choose Folder</button>
+      <button class="step-pill" data-step="3">3. .gitignore Builder</button>
+      <button class="step-pill" data-step="4">4. Scan &amp; Create Repo</button>
+      <button class="step-pill" data-step="5">5. Daily Work</button>
+      <button class="step-pill" data-step="6">6. Branches</button>
+      <button class="step-pill" data-step="7">7. Clone Repo</button>
+    </nav>
+
+    <div id="pro-shortcuts-bar" class="shortcuts-bar hidden">
+      <strong>Shortcuts:</strong>
+      <span><kbd>Alt+1</kbd> Beginner</span>
+      <span><kbd>Alt+2</kbd> Pro</span>
+      <span><kbd>Alt+R</kbd> Refresh</span>
+      <span><kbd>Ctrl+Enter</kbd> Commit</span>
+      <span><kbd>Alt+U</kbd> Push</span>
+      <span><kbd>Alt+L</kbd> Pull</span>
+    </div>
+
+    <div id="workspace-grid" class="workspace-grid beginner-mode">
+      <!-- PANEL 1: SETUP CHECK -->
+      <section class="card" id="panel-setup" data-step="1">
+        <div class="card-header">
+          <h2>1. Setup Check</h2>
+          <button id="btn-refresh-setup" class="btn btn-secondary">Re-check</button>
+        </div>
+        <p class="beginner-only helper-text">
+          Before using Git and GitHub, let's make sure Git, the GitHub CLI (<code>gh</code>), your GitHub login, and your name/email are ready.
+        </p>
+
+        <div id="setup-status-list" class="status-grid">
+          <div class="status-item">Checking environment...</div>
+        </div>
+
+        <div id="setup-issues" class="issues-box hidden"></div>
+
+        <form id="identity-form" class="inline-form hidden">
+          <h3>Set Git Name &amp; Email</h3>
+          <div class="form-row">
+            <label>
+              <span>Your Name</span>
+              <input type="text" id="git-name-input" placeholder="e.g. Alex Rivera" required />
+            </label>
+            <label>
+              <span>Your Email</span>
+              <input type="email" id="git-email-input" placeholder="e.g. alex@example.com" required />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Git Identity</button>
+          <div class="cmd-preview">Command: <code>git config --global user.name "..." &amp;&amp; git config --global user.email "..."</code></div>
+        </form>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-primary next-step-btn" data-next="2">Next: Choose Folder →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: FOLDER PICKER -->
+      <section class="card" id="panel-folder" data-step="2">
+        <div class="card-header">
+          <h2>2. Project Folder</h2>
+        </div>
+        <p class="beginner-only helper-text">
+          Pick the folder on your computer that you want to turn into a Git repository and upload to GitHub.
+        </p>
+
+        <div class="folder-controls">
+          <button id="btn-browse-folder" class="btn btn-secondary" type="button">Browse Folder...</button>
+          <input type="text" id="folder-path-input" placeholder="Paste folder path, e.g. C:\Projects\my-app or /home/user/my-app" />
+          <button id="btn-inspect-folder" class="btn btn-primary" type="button">Use Folder</button>
+        </div>
+
+        <div id="folder-state-box" class="info-box hidden"></div>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="1">← Back</button>
+          <button class="btn btn-primary next-step-btn" data-next="3">Next: .gitignore Builder →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: .GITIGNORE BUILDER -->
+      <section class="card" id="panel-gitignore" data-step="3">
+        <div class="card-header">
+          <h2>3. .gitignore Builder</h2>
+        </div>
+        <p class="beginner-only helper-text">
+          A <code>.gitignore</code> file tells Git which files <strong>not</strong> to upload (like passwords in <code>.env</code>, dependencies, or log files). Type what you want to ignore below.
+        </p>
+
+        <label class="field-label">
+          <span>What should Git ignore? (keywords or patterns, comma-separated)</span>
+          <input type="text" id="gitignore-query" placeholder="e.g. python, node, .env, logs, *.bak" />
+        </label>
+
+        <div id="gitignore-detected" class="chips-row"></div>
+        <div id="gitignore-templates-bar" class="chips-row"></div>
+
+        <div id="gitignore-tracked-warning" class="alert alert-warning hidden"></div>
+
+        <label class="field-label">
+          <span>Live <code>.gitignore</code> Preview (merged without duplicates — editable)</span>
+          <textarea id="gitignore-preview" rows="9" spellcheck="false"></textarea>
+        </label>
+
+        <div class="actions-row">
+          <button id="btn-preview-gitignore" class="btn btn-secondary" type="button">Refresh Preview</button>
+          <button id="btn-apply-gitignore" class="btn btn-primary" type="button">Save .gitignore</button>
+        </div>
+        <div id="gitignore-save-msg" class="inline-msg"></div>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="2">← Back</button>
+          <button class="btn btn-primary next-step-btn" data-next="4">Next: Scan &amp; Create Repo →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 4: CREATE REPOSITORY & SAFETY SCAN -->
+      <section class="card" id="panel-create" data-step="4">
+        <div class="card-header">
+          <h2>4. Safety Scan &amp; Create Repository</h2>
+        </div>
+        <p class="beginner-only helper-text">
+          We'll scan your folder for accidental secrets (like <code>.env</code> or API keys) and large files, show you the exact list of files to be committed, and then create your GitHub repository.
+        </p>
+
+        <div class="form-row">
+          <label>
+            <span>GitHub Repository Name</span>
+            <input type="text" id="repo-name-input" placeholder="my-awesome-project" />
+          </label>
+          <label>
+            <span>Default Branch</span>
+            <input type="text" id="branch-name-input" value="main" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span>First Commit Message</span>
+            <input type="text" id="commit-msg-input" value="Initial commit" />
+          </label>
+          <label>
+            <span>Visibility</span>
+            <select id="repo-visibility-select">
+              <option value="private" selected>Private (Recommended)</option>
+              <option value="public">Public</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="cmd-preview" id="create-cmd-preview">
+          Commands: <code>git init -b main &amp;&amp; git add --all &amp;&amp; git commit -m "Initial commit" &amp;&amp; gh repo create ... --private --source=. --remote=origin --push</code>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-scan-files" class="btn btn-primary" type="button">1. Scan &amp; Preview Files</button>
+        </div>
+
+        <!-- Scan Results & File Confirmation -->
+        <div id="scan-results-box" class="scan-box hidden">
+          <h3>Files to be included in first commit (<span id="scan-file-count">0</span>)</h3>
+          <div id="scan-warnings"></div>
+          <ul id="scan-file-list" class="file-list"></ul>
+
+          <label class="confirm-check">
+            <input type="checkbox" id="confirm-files-checkbox" />
+            <span>I have reviewed the file list above and confirm these files should be committed.</span>
+          </label>
+
+          <label class="confirm-check hidden" id="confirm-warnings-wrap">
+            <input type="checkbox" id="confirm-warnings-checkbox" />
+            <span>I understand the security/size warnings above and still want to proceed.</span>
+          </label>
+
+          <button id="btn-create-repo" class="btn btn-success" type="button" disabled>
+            2. Create GitHub Repo &amp; Push
+          </button>
+        </div>
+
+        <div id="create-result-box" class="info-box hidden"></div>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="3">← Back</button>
+          <button class="btn btn-primary next-step-btn" data-next="5">Next: Daily Work →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 5: DAILY WORK -->
+      <section class="card full-span" id="panel-daily" data-step="5">
+        <div class="card-header">
+          <div>
+            <h2>5. Daily Work <span id="daily-branch-badge" class="badge badge-ok hidden"></span></h2>
+          </div>
+          <div class="actions-row">
+            <button id="btn-daily-refresh" class="btn btn-secondary btn-sm" type="button">Refresh Status</button>
+            <button id="btn-daily-pull" class="btn btn-secondary btn-sm" type="button">Pull</button>
+            <button id="btn-daily-push" class="btn btn-primary btn-sm" type="button">Push</button>
+          </div>
+        </div>
+        <p class="beginner-only helper-text">
+          See what changed in your folder, stage the files you want to save, write a short commit message, and push to GitHub.
+        </p>
+
+        <div id="daily-msg-box" class="info-box hidden"></div>
+
+        <div class="daily-columns">
+          <div class="daily-col">
+            <div class="subhead-row">
+              <h3>Staged Changes</h3>
+              <button id="btn-unstage-all" class="btn btn-secondary btn-sm" type="button">Unstage All</button>
+            </div>
+            <ul id="daily-staged-list" class="change-list"></ul>
+
+            <div class="subhead-row">
+              <h3>Unstaged &amp; Untracked</h3>
+              <button id="btn-stage-all" class="btn btn-secondary btn-sm" type="button">Stage All</button>
+            </div>
+            <ul id="daily-unstaged-list" class="change-list"></ul>
+          </div>
+
+          <div class="daily-col">
+            <h3>Diff Preview <span id="diff-filename" class="subtitle"></span></h3>
+            <pre id="daily-diff-view" class="diff-view">Select a changed file to inspect its diff.</pre>
+          </div>
+        </div>
+
+        <div class="commit-box">
+          <label class="field-label">
+            <span>Commit Message</span>
+            <input type="text" id="daily-commit-msg" placeholder="e.g. Add login validation" />
+          </label>
+          <div class="pro-only pro-options-row">
+            <label class="confirm-check">
+              <input type="checkbox" id="pro-amend-cb" />
+              <span>Amend last commit (<code>--amend</code>)</span>
+            </label>
+            <label class="confirm-check">
+              <input type="checkbox" id="pro-noverify-cb" />
+              <span>Skip hooks (<code>--no-verify</code>)</span>
+            </label>
+          </div>
+          <div id="daily-scan-warnings"></div>
+          <label class="confirm-check hidden" id="daily-confirm-warnings-wrap">
+            <input type="checkbox" id="daily-confirm-warnings-cb" />
+            <span>I understand the security/size warnings above and want to commit anyway.</span>
+          </label>
+          <div class="actions-row">
+            <button id="btn-daily-commit" class="btn btn-success" type="button">Commit Staged Changes</button>
+          </div>
+          <div class="cmd-preview" id="daily-cmd-preview">Command: <code>git status --porcelain=v1 -uall</code></div>
+        </div>
+
+        <div class="history-box">
+          <div class="subhead-row">
+            <h3>Recent Commit History</h3>
+            <button id="btn-daily-history" class="btn btn-secondary btn-sm" type="button">Load History</button>
+          </div>
+          <div id="daily-history-list" class="history-list">
+            <div class="log-empty">Select a Git repository folder to view history.</div>
+          </div>
+        </div>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="4">← Back</button>
+          <button class="btn btn-primary next-step-btn" data-next="6">Next: Branches →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 6: BRANCHES -->
+      <section class="card" id="panel-branches" data-step="6">
+        <div class="card-header">
+          <h2>6. Branches</h2>
+          <button id="btn-branches-refresh" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+        <p class="beginner-only helper-text">
+          Branches let you work on new features safely without affecting your main code. You can create, switch, merge, or delete branches here.
+        </p>
+
+        <div id="merge-conflict-banner" class="alert alert-danger hidden">
+          <strong>Merge conflict in progress!</strong> Resolve the conflicted files in your editor, or abort the merge to return to your previous state.
+          <div class="actions-row">
+            <button id="btn-abort-merge" class="btn btn-danger btn-sm" type="button">Abort Merge</button>
+          </div>
+        </div>
+
+        <div id="branch-msg-box" class="info-box hidden"></div>
+
+        <div class="form-row">
+          <label>
+            <span>New Branch Name</span>
+            <input type="text" id="new-branch-input" placeholder="e.g. feature/user-profile" />
+          </label>
+          <label class="pro-only">
+            <span>Base Branch (optional)</span>
+            <input type="text" id="new-branch-base-input" placeholder="e.g. main (defaults to current)" />
+          </label>
+          <div class="actions-row" style="align-items: flex-end;">
+            <button id="btn-create-branch" class="btn btn-primary" type="button">Create &amp; Switch</button>
+          </div>
+        </div>
+        <div class="pro-only" style="margin-bottom: 10px;">
+          <label class="confirm-check">
+            <input type="checkbox" id="pro-branch-switch-cb" checked />
+            <span>Switch to new branch immediately</span>
+          </label>
+        </div>
+
+        <div class="subhead-row">
+          <h3>Local Branches</h3>
+        </div>
+        <ul id="local-branches-list" class="change-list">
+          <li class="change-item"><span class="subtitle">Select a Git repository folder to list branches.</span></li>
+        </ul>
+
+        <div class="subhead-row">
+          <h3>Remote Branches</h3>
+        </div>
+        <ul id="remote-branches-list" class="change-list">
+          <li class="change-item"><span class="subtitle">No remote branches loaded.</span></li>
+        </ul>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="5">← Back</button>
+          <button class="btn btn-primary next-step-btn" data-next="7">Next: Clone Repo →</button>
+        </div>
+      </section>
+
+      <!-- PANEL 7: CLONE REPOSITORY -->
+      <section class="card" id="panel-clone" data-step="7">
+        <div class="card-header">
+          <h2>7. Clone Repository</h2>
+        </div>
+        <p class="beginner-only helper-text">
+          Download an existing GitHub repository onto your computer into a chosen folder.
+        </p>
+
+        <label class="field-label">
+          <span>Repository URL or GitHub <code>owner/repo</code></span>
+          <input type="text" id="clone-source-input" placeholder="e.g. https://github.com/octocat/Hello-World.git or octocat/Hello-World" />
+        </label>
+
+        <div class="folder-controls" style="margin-bottom: 10px;">
+          <button id="btn-browse-clone-folder" class="btn btn-secondary" type="button">Browse Parent Folder...</button>
+          <input type="text" id="clone-parent-input" placeholder="Parent folder where the repo folder will be created" />
+        </div>
+
+        <label class="field-label">
+          <span>Folder Name (optional — defaults to repo name)</span>
+          <input type="text" id="clone-target-name" placeholder="Leave blank to use repository name" />
+        </label>
+
+        <div class="cmd-preview" id="clone-cmd-preview">
+          Command: <code>git clone -- &lt;url&gt; &lt;destination&gt;</code>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-clone-repo" class="btn btn-primary" type="button">Clone Repository</button>
+        </div>
+
+        <div id="clone-result-box" class="info-box hidden"></div>
+
+        <div class="wizard-nav beginner-only">
+          <button class="btn btn-secondary prev-step-btn" data-prev="6">← Back</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- EXACT COMMAND LOG -->
+    <section class="card command-log-card">
+      <div class="card-header">
+        <h2>Exact Git &amp; GitHub CLI Commands</h2>
+        <button id="btn-clear-log" class="btn btn-secondary btn-sm">Clear</button>
+      </div>
+      <div id="command-log" class="command-log">
+        <div class="log-empty">Commands executed by Git Helper will appear here.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

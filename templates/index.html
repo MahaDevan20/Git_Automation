@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>Git Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<header><button class="logo" id="home">Git Helper</button><div id="account"></div></header>
+<main id="screen"></main>
+<p id="message" role="status" hidden></p>
+<dialog id="ask"><h2 id="askTitle"></h2><p id="askText"></p>
+  <form method="dialog"><button value="no" class="quiet">No, go back</button><button value="yes" id="askYes"></button></form>
+</dialog>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
